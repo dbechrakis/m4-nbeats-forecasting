@@ -1,89 +1,48 @@
-# N-BEATS on M4 Hourly, Weekly and Daily: Global Deep Learning Forecasting in PyTorch
+# N-BEATS on M4: Global Deep Learning Forecasting in PyTorch
 
-A from-scratch PyTorch implementation of **N-BEATS** (Oreshkin et al., ICLR 2020), with generic and interpretable trend/seasonality architectures. It is trained as one global model per frequency on the **M4 competition** Hourly (414 series), Daily (4,227) and Weekly (359) data, and scored with the official sMAPE, MASE and OWA against the competition's eight statistical benchmarks: Naive, Seasonal naive, Naive2, SES, Holt, Damped, Comb and Theta.
+**When does deep learning actually beat classic forecasting?** A from-scratch PyTorch implementation of N-BEATS (Oreshkin et al., ICLR 2020), trained as one global model per frequency on 5,000 series of the M4 competition and scored with the official metric against all eight M4 statistical benchmarks.
 
-## Results on the official M4 test horizon
+## Results
 
-OWA is the official M4 score relative to Naive2 (lower is better; below 1 beats Naive2). The "best benchmark" is the benchmark with the lowest test OWA. Picking it with hindsight makes the comparison harder for N-BEATS, not easier.
+| Frequency | Series | N-BEATS (OWA) | Best benchmark (OWA) | Verdict |
+|---|---:|---:|---|---|
+| **Hourly** | 414 | **0.442** | Seasonal naive (0.628) | **30% better** |
+| **Weekly** | 359 | **0.777** | Damped (0.919) | **15% better** |
+| Daily | 4,227 | 1.001 | Comb (0.985) | No gain |
 
-| Frequency | Series × horizon | N-BEATS ensemble OWA | Best benchmark (OWA) | OWA gain, 95% bootstrap CI | Series where N-BEATS has lower sMAPE |
-|---|---|---:|---|---|---:|
-| **Hourly** | 414 × 48 | **0.442** | Seasonal naive (0.628) | **0.15 to 0.23** | 72% |
-| **Weekly** | 359 × 13 | **0.777** | Damped (0.919) | **0.08 to 0.21** | 63% |
-| Daily | 4,227 × 14 | 1.001 | Comb (0.985) | −0.034 to 0.001 (no gain) | 41% |
+OWA is the official M4 score. Lower is better, and below 1 beats the Naive2 baseline. The best benchmark is picked with hindsight, which makes the comparison harder for N-BEATS, not easier.
 
-**Where deep learning earns its keep, and where it does not:**
-
-- **Hourly:** a single global network learns daily cycles shared across hundreds of series. That beats the strongest per-series benchmark by 30% in OWA (sMAPE 9.2 vs 13.9).
-- **Weekly:** the gain holds on a much smaller dataset (359 series), 15% in OWA over Damped trend, the strongest benchmark here. Against Theta alone it looked like 20%, which is why the full benchmark set matters. Ensembling matters here: the six members' validation sMAPE ranges from 6.9 to 8.2.
-- **Daily:** N-BEATS does not beat the statistical benchmarks. Comb, the mean of SES, Holt and Damped, is best (OWA 0.985), ahead of the full ensemble (1.001) and of its generic members alone (0.994). The ensemble's gain over Comb has a bootstrap interval of −0.034 to 0.001. Many M4 daily series behave close to a random walk; 37% of them are financial series. The networks' validation curves peaked early: the interpretable members' best step was 750–1,000 of 3,000, a sign they were fitting noise. This is the same conclusion as my [AAPL backtest](https://github.com/dbechrakis/aapl-forecasting-backtest): when the future is close to unpredictable, a flexible model has nothing to learn.
-
-| Hourly method | sMAPE | MASE | OWA |
-|---|---:|---:|---:|
-| **N-BEATS ensemble (median of 6)** | **9.22** | **0.918** | **0.442** |
-| N-BEATS interpretable only (3) | 9.66 | 0.933 | 0.457 |
-| N-BEATS generic only (3) | 9.40 | 1.024 | 0.469 |
-| Seasonal naive | 13.91 | 1.193 | 0.628 |
-| SES | 18.09 | 2.384 | 0.990 |
-| Naive2 | 18.38 | 2.395 | 1.000 |
-| Theta | 18.13 | 2.454 | 1.006 |
-| Damped | 19.44 | 2.990 | 1.153 |
-| Comb | 24.61 | 4.628 | 1.636 |
-| Holt | 36.56 | 9.494 | 2.977 |
+- **Hourly:** one network learns daily cycles shared across hundreds of series and cuts sMAPE from 13.9 to 9.2.
+- **Weekly:** the gain holds on only 359 series. Against Theta alone it looked like 20%, which is why the full benchmark set matters.
+- **Daily:** deep learning loses. Many daily series move close to a random walk, and 37% of them are financial. The same lesson as my [AAPL backtest](https://github.com/dbechrakis/aapl-forecasting-backtest): when the future is near unpredictable, a flexible model has nothing to learn.
 
 ![Hourly forecasts at the 25th, 50th and 75th percentile of N-BEATS error](outputs/hourly/example_forecasts.png)
 
-Full tables and per-member training curves: [Hourly](outputs/hourly/) · [Weekly](outputs/weekly/) · [Daily](outputs/daily/). Each folder has `metrics.csv`, `summary.json` and a `members/` folder with each network's validation and test forecasts and its validation curve.
+## Protocol
 
-### How these numbers relate to the published N-BEATS
+- **Pinned data:** the official M4 files, verified by SHA-256.
+- **No test leakage:** the last horizon of each training series is the validation set, and the official test horizon is forecast once.
+- **Ensemble of 6:** generic and interpretable architectures at three lookbacks, combined by the median.
+- **Bootstrap intervals** over series for every gain.
 
-The paper trains 180 networks per frequency, with longer schedules, on GPUs. This repository trains 6 per frequency on a 4-core CPU, about 4–13 minutes each and roughly 2 hours in total. The aim is a faithful, inspectable implementation with an honest protocol, not a reproduction of the paper's leaderboard numbers. One Hourly member was still improving at its final step, so longer training would likely help there.
+The paper trains 180 networks per frequency on GPUs. This trains 6 on a 4-core CPU in about 2 hours, aiming for a faithful, inspectable implementation rather than the leaderboard.
 
 **Stack:** Python · PyTorch · NumPy · pandas · Matplotlib · GitHub Actions
 
-## Protocol
-
-- **Data:** the official M4 train/test files, SHA-256 pinned ([`data.py`](src/deepforecast/data.py)).
-- **Benchmarks:** Naive, Seasonal naive, Naive2, SES, Holt, Damped, Comb (the mean of SES, Holt and Damped) and Theta, following the [M4 reference R code](https://github.com/Mcompetitions/M4-methods/blob/master/Benchmarks%20and%20Evaluation.R). That code applies a 90% autocorrelation seasonality test and, if it passes, classical multiplicative decomposition. Naive, Seasonal naive and Naive2 are deterministic and follow it exactly. SES, Holt, Damped and Theta pick their smoothing parameters by grid search rather than R's likelihood optimiser, so they can differ slightly from the reference.
-- **No test leakage:**
-  - The last horizon of every training series is held out as validation.
-  - Each network keeps the weights with the best validation sMAPE.
-  - The official test horizon is forecast once.
-- **Ensemble:** 6 networks (generic and interpretable × lookbacks of 2, 3 and 5 horizons), combined by the median.
-- **Scale-free training:** each window is divided by the maximum of its lookback, so one network serves series whose levels differ by orders of magnitude.
-
-## Run
+## Run it
 
 ```bash
 python -m pip install -r requirements.txt
-make data       # pinned M4 downloads
-make train      # ensemble members per frequency (CPU: about 1-2 hours in total)
-make evaluate   # metrics, OWA, bootstrap intervals, figures
-make check      # lint + tests + evidence check
+make data && make train && make evaluate   # about 1 to 2 hours on CPU
+make check                                 # lint, tests, evidence
 ```
 
-## Repository structure
+## Limits
 
-```text
-src/deepforecast/
-├── data.py        # Pinned M4 downloads, loading, validation split
-├── metrics.py     # sMAPE, MASE, OWA (M4 definitions)
-├── baselines.py   # Naive, Seasonal naive, Naive2, SES, Theta with the M4 seasonality test
-├── nbeats.py      # Generic and interpretable (trend / seasonality) N-BEATS
-└── training.py    # Global window sampler, scale-free training, best-validation weights
-scripts/           # download_data, train_nbeats, evaluate
-tests/             # metrics, benchmarks, windows/leakage, model shapes, a learning check
-outputs/<freq>/    # metrics, summaries, figures, per-member forecasts and curves
-```
+Three of the six M4 frequencies (5,000 of 100,000 series). Point forecasts only. Holt, Damped, SES and Theta are fitted by grid search, so they can differ slightly from the official R reference.
 
-## Limitations
+## Go deeper
 
-- Holt and Damped are fitted by grid search on one-step squared error, like SES and Theta here, not by the likelihood optimiser of the M4 reference R code, so their scores can differ slightly from the published benchmarks. The published M4 submissions are not compared.
-- Three of the six M4 frequencies. Hourly, Weekly and Daily hold 5,000 of the 100,000 M4 series. Yearly, Quarterly and Monthly are not covered, so no claim here applies to them or to the full M4 leaderboard.
-- 6 networks per frequency and CPU-length training: smaller than the published ensemble.
-- One test horizon per series, as in M4. The bootstrap intervals resample series, not time.
-- No exogenous inputs or probabilistic forecasts; these are point forecasts only.
+[Full write-up with per-frequency tables](DETAILS.md) · [Hourly](outputs/hourly/) · [Weekly](outputs/weekly/) · [Daily](outputs/daily/) · [Validation](VALIDATION.md)
 
-## Author
-
-**Dimitris Bechrakis** — MSc Data Science, The American College of Greece. Code under the MIT license in `LICENSE`; the M4 data belong to the M4 competition organisers.
+Built by [Dimitris Bechrakis](https://github.com/dbechrakis), MSc Data Science, The American College of Greece · MIT License. The M4 data belongs to the M4 competition organisers.
