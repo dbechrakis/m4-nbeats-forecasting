@@ -1,5 +1,7 @@
 # N-BEATS on M4: Global Deep Learning Forecasting in PyTorch
 
+[![Tests](https://github.com/dbechrakis/m4-nbeats-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/dbechrakis/m4-nbeats-forecasting/actions/workflows/ci.yml)
+
 **When does deep learning actually beat classic forecasting?** A from-scratch PyTorch implementation of N-BEATS (Oreshkin et al., ICLR 2020), trained as one global model per frequency on 5,000 series of the M4 competition and scored with the official metric against all eight M4 statistical benchmarks.
 
 ## Results
