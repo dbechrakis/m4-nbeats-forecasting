@@ -30,3 +30,9 @@ The best benchmark changed on two frequencies. Weekly: Damped (OWA 0.919) instea
 
 - Added `tests/test_basis.py`. The trend basis reproduces a known quadratic on the lookback and the forecast side. The seasonality basis reproduces a cosine and a sine with a period of one horizon, and a constant coefficient gives a flat term. The generic basis takes the first lookback and last horizon coefficients. After the validation split, no input or target value that the sampler draws is a value of the held-out horizon. The median of members ignores one member that is far off.
 - 23 tests pass with the pinned requirements on Python 3.12, and the repository's lint passes. Nothing was retrained and no result changed.
+
+## Prediction intervals, 2026-12-22
+
+- `scripts/intervals.py` was written before the test horizon was scored, and the method was not changed after seeing the scores. One bug was fixed after the first run: a daily series that never moves before its validation horizon has no scale, and it counted as an infinite error. It is now left out of the quantile. The daily MSIS moved from 33.627 to 33.630 and the coverage from 94.34% to 94.31%. Hourly was identical after the fix.
+- Tests check MSIS against a hand calculation, the quantile and its correction, 95% coverage on simulated errors and the random-walk widths. `ci/verify_evidence.py` recomputes the MSIS differences and checks the README table.
+- No network was retrained.
