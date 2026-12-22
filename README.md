@@ -18,6 +18,18 @@ OWA is the official M4 score. Lower is better, and below 1 beats the Naive2 base
 
 ![Hourly forecasts at the 25th, 50th and 75th percentile of N-BEATS error](outputs/hourly/example_forecasts.png)
 
+## Prediction intervals
+
+M4 also scored 95% intervals, with a measure (MSIS, lower is better) that adds the width and a penalty for each value outside. The widths here come from each model's errors on the validation horizon (split conformal), so nothing was retrained.
+
+| Frequency | N-BEATS MSIS | Coverage | Best benchmark, same method | Lower MSIS (95% CI) |
+|---|---:|---:|---|---|
+| Hourly | 9.0 | 95.9% | Seasonal naive: 9.4 | 4% (−12% to 18%) |
+| Weekly | 19.3 | 97.3% | Damped: 21.5 | 10% (1% to 19%) |
+| Daily | 33.6 | 94.3% | Comb: 31.9 | −5% (−10% to −2%) |
+
+The intervals hold close to 95% on the test horizon. They also temper the result above: on hourly data the 30% better point forecast shrinks to a gain that could be zero. The N-BEATS intervals are 13% narrower, but a few series land far outside them: 4 of the 414 series cause 41% of its penalty.
+
 ## Protocol
 
 - **Pinned data:** the official M4 files, verified by SHA-256.
@@ -39,7 +51,7 @@ make check                                 # lint, tests, evidence
 
 ## Limits
 
-Three of the six M4 frequencies (5,000 of 100,000 series). Point forecasts only. Holt, Damped, SES and Theta are fitted by grid search, so they can differ slightly from the official R reference.
+Three of the six M4 frequencies (5,000 of 100,000 series). The intervals have the same relative width for every series of a frequency. Holt, Damped, SES and Theta are fitted by grid search, so they can differ slightly from the official R reference.
 
 ## Go deeper
 

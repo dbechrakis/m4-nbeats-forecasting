@@ -1,0 +1,47 @@
+{
+  "frequency": "Hourly",
+  "level": 0.95,
+  "best_point_benchmark": "Seasonal naive",
+  "methods": {
+    "N-BEATS ensemble (median)": {
+      "msis": 9.003993297014983,
+      "coverage": 0.9586855877616748,
+      "coverage_95ci": [
+        0.948065116747182,
+        0.9680958132045088
+      ],
+      "msis_from_width": 5.722502420655093,
+      "share_of_penalty_from_worst_1pct_of_series": 0.4139733363902791
+    },
+    "Seasonal naive": {
+      "msis": 9.387800644207449,
+      "coverage": 0.9566727053140096,
+      "coverage_95ci": [
+        0.9467089371980676,
+        0.9656816123188405
+      ],
+      "msis_from_width": 6.542502490023382,
+      "share_of_penalty_from_worst_1pct_of_series": 0.28531251151005405,
+      "msis_cut_by_ensemble": 0.04088362777806609,
+      "msis_cut_95ci": [
+        -0.1220974655235793,
+        0.1825862160587898
+      ]
+    },
+    "Naive (M4 benchmark)": {
+      "msis": 71.2449715610183,
+      "coverage": 0.9385064412238325,
+      "coverage_95ci": [
+        0.9307568438003222,
+        0.9458031400966184
+      ],
+      "msis_from_width": 65.48458009266352,
+      "share_of_penalty_from_worst_1pct_of_series": 0.21729459623587605,
+      "msis_cut_by_ensemble": 0.873619244983438,
+      "msis_cut_95ci": [
+        0.8590390196811846,
+        0.8868423235420367
+      ]
+    }
+  }
+}
