@@ -1,0 +1,47 @@
+{
+  "frequency": "Weekly",
+  "level": 0.95,
+  "best_point_benchmark": "Damped",
+  "methods": {
+    "N-BEATS ensemble (median)": {
+      "msis": 19.3290282248298,
+      "coverage": 0.9725733876151704,
+      "coverage_95ci": [
+        0.9616455967430899,
+        0.9824351832012
+      ],
+      "msis_from_width": 15.397970898614066,
+      "share_of_penalty_from_worst_1pct_of_series": 0.42199120505928583
+    },
+    "Damped": {
+      "msis": 21.490356278581633,
+      "coverage": 0.9661452753374759,
+      "coverage_95ci": [
+        0.9530747803728306,
+        0.9781497750160704
+      ],
+      "msis_from_width": 15.911629975499293,
+      "share_of_penalty_from_worst_1pct_of_series": 0.4339199248179882,
+      "msis_cut_by_ensemble": 0.10057199730587629,
+      "msis_cut_95ci": [
+        0.005981915318156023,
+        0.1930516905687343
+      ]
+    },
+    "Naive (M4 benchmark)": {
+      "msis": 26.357844003352806,
+      "coverage": 0.9494321834154704,
+      "coverage_95ci": [
+        0.9344332547675166,
+        0.9642168416541675
+      ],
+      "msis_from_width": 16.987615901877756,
+      "share_of_penalty_from_worst_1pct_of_series": 0.5357843653741008,
+      "msis_cut_by_ensemble": 0.2666688435377689,
+      "msis_cut_95ci": [
+        0.07743460407116963,
+        0.4341346351420995
+      ]
+    }
+  }
+}

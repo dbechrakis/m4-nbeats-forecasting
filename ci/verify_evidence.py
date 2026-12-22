@@ -32,5 +32,16 @@ for directory in sorted((ROOT / "outputs").glob("*/")):
         assert 0 < record["best_step"] <= steps
         assert math.isclose(min(c["validation_smape"] for c in record["curve"]), record["validation_smape"], rel_tol=1e-6)
     assert math.isclose(summary["owa_ensemble"], float(rows["N-BEATS ensemble (median)"]["owa"]), abs_tol=1e-4)
+    intervals = json.loads((directory / "intervals.json").read_text())
+    methods, rival = intervals["methods"], intervals["best_point_benchmark"]
+    ensemble = methods["N-BEATS ensemble (median)"]
+    assert rival == summary["best_benchmark"], directory
+    for method in methods.values():
+        assert method["coverage_95ci"][0] <= method["coverage"] <= method["coverage_95ci"][1], directory
+        if "msis_cut_by_ensemble" in method:
+            assert math.isclose(method["msis_cut_by_ensemble"], 1 - ensemble["msis"] / method["msis"], rel_tol=1e-9), directory
+    row = (f"| {intervals['frequency']} | {ensemble['msis']:.1f} | {ensemble['coverage']:.1%} "
+           f"| {rival}: {methods[rival]['msis']:.1f} | ")
+    assert row in (ROOT / "README.md").read_text(encoding="utf-8"), row
 
 print("Committed M4 results are internally consistent.")

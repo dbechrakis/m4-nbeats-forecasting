@@ -37,6 +37,18 @@ OWA is the official M4 score relative to Naive2 (lower is better; below 1 beats 
 
 Full tables and per-member training curves: [Hourly](outputs/hourly/) · [Weekly](outputs/weekly/) · [Daily](outputs/daily/). Each folder has `metrics.csv`, `summary.json` and a `members/` folder with each network's validation and test forecasts and its validation curve.
 
+### Prediction intervals
+
+`scripts/intervals.py` builds a 95% interval around each point forecast and scores it with MSIS, the interval score of the M4 competition.
+
+- **Method.** For each forecast step, the half width is the 95% quantile, over all series of the frequency, of the absolute validation error divided by the series' MASE scale (split conformal prediction with the finite-sample correction). On the test horizon the scale uses the full training series. The best point benchmark of each frequency gets the same treatment, so the comparison is about the forecasts and not the interval method. M4's own interval benchmark, Naive with random-walk errors, is scored as well.
+- **Coverage** is close to the nominal 95%: hourly 95.9%, weekly 97.3%, daily 94.3%. The networks were stopped early on the same validation horizon, which makes their validation errors slightly too small, and the test horizon comes later in time. So the guarantee of the method is approximate here.
+- **Against M4's Naive interval** the ensemble's MSIS is 87% lower on hourly, 27% lower on weekly and 3% higher on daily data, where the 95% interval of the difference includes zero.
+- **Why the hourly gain shrinks.** MSIS is width plus penalty. The ensemble has 5.7 + 3.3 and the seasonal naive 6.5 + 2.8. The four worst of the 414 series cause 41% of the ensemble's penalty.
+- **Limit.** Every series of a frequency gets the same width relative to its scale. A series whose noise grows or calms down is covered too little or too much. Coverage holds on average over series and not for each one.
+
+Full numbers are in `outputs/<frequency>/intervals.json`.
+
 ### How these numbers relate to the published N-BEATS
 
 The paper trains 180 networks per frequency, with longer schedules, on GPUs. This repository trains 6 per frequency on a 4-core CPU, about 4–13 minutes each and roughly 2 hours in total. The aim is a faithful, inspectable implementation with an honest protocol, not a reproduction of the paper's leaderboard numbers. One Hourly member was still improving at its final step, so longer training would likely help there.
@@ -70,6 +82,7 @@ make check      # lint + tests + evidence check
 src/deepforecast/
 ├── data.py        # Pinned M4 downloads, loading, validation split
 ├── metrics.py     # sMAPE, MASE, OWA (M4 definitions)
+├── intervals.py   # 95% intervals, MSIS and coverage
 ├── baselines.py   # Naive, Seasonal naive, Naive2, SES, Theta with the M4 seasonality test
 ├── nbeats.py      # Generic and interpretable (trend / seasonality) N-BEATS
 └── training.py    # Global window sampler, scale-free training, best-validation weights
@@ -84,7 +97,7 @@ outputs/<freq>/    # metrics, summaries, figures, per-member forecasts and curve
 - Three of the six M4 frequencies. Hourly, Weekly and Daily hold 5,000 of the 100,000 M4 series. Yearly, Quarterly and Monthly are not covered, so no claim here applies to them or to the full M4 leaderboard.
 - 6 networks per frequency and CPU-length training: smaller than the published ensemble.
 - One test horizon per series, as in M4. The bootstrap intervals resample series, not time.
-- No exogenous inputs or probabilistic forecasts; these are point forecasts only.
+- No exogenous inputs. The prediction intervals are built around the point forecasts; the networks do not predict a distribution.
 
 ## Author
 
