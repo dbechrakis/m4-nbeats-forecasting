@@ -36,3 +36,13 @@ The best benchmark changed on two frequencies. Weekly: Damped (OWA 0.919) instea
 - `scripts/intervals.py` was written before the test horizon was scored, and the method was not changed after seeing the scores. One bug was fixed after the first run: a daily series that never moves before its validation horizon has no scale, and it counted as an infinite error. It is now left out of the quantile. The daily MSIS moved from 33.627 to 33.630 and the coverage from 94.34% to 94.31%. Hourly was identical after the fix.
 - Tests check MSIS against a hand calculation, the quantile and its correction, 95% coverage on simulated errors and the random-walk widths. `ci/verify_evidence.py` recomputes the MSIS differences and checks the README table.
 - No network was retrained.
+
+## Monthly series, 2026-12-23
+
+- **Data.** The 48,000 Monthly series were pinned by SHA-256. No gaps, no values at or below zero, and lengths from 42 to 2,794 months.
+- **Decided before any result was seen:** the same six architectures as the other frequencies, 8,000 steps and a validation check every 500. The weights with the best validation sMAPE were kept, and the test horizon was scored once.
+- **Training.** Each network ran on one core, four at a time, with `--only` and `--threads 1`. They took 1,808 to 2,047 s each. The best steps were 3,000 to 7,500 of 8,000, so none was still improving at its last step.
+- **Benchmarks.** They are now computed in parallel. The forecasts on Weekly are byte-identical to the committed ones.
+- **Result.** OWA 0.874 against 0.908 for Theta, with a bootstrap interval of 0.031 to 0.037 for the gain. The interval forecasts have an MSIS 6% lower than those of Theta (5% to 6%), with 94.5% coverage.
+- **Not committed.** The forecasts of the single networks and of the benchmarks, about 90 MB. `outputs/monthly/ensemble.npz` holds the ensemble and gives the published sMAPE, MASE and OWA when scored again. `scripts/evaluate.py` needs the other files, so it runs for Monthly only after training.
+- 28 unit tests pass. The other frequencies were not retrained.

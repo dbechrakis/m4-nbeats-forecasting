@@ -1,0 +1,23 @@
+{
+  "frequency": "Monthly",
+  "series": 48000,
+  "horizon": 18,
+  "ensemble_members": 6,
+  "best_benchmark": "Theta",
+  "owa_ensemble": 0.8738451657081278,
+  "owa_best_benchmark": 0.9076472980738597,
+  "owa_gain_vs_best_benchmark_95ci": [
+    0.03080441414883883,
+    0.0367348621921221
+  ],
+  "share_of_series_ensemble_beats_best_benchmark_smape": 0.546625,
+  "validation_smape_ensemble": 11.305164276219209,
+  "member_validation_smape": {
+    "generic-L2-s0": 11.481450132455041,
+    "generic-L3-s1": 11.578989294656509,
+    "generic-L5-s2": 11.660671997636285,
+    "interpretable-L2-s3": 11.484585514071131,
+    "interpretable-L3-s4": 11.575313464529595,
+    "interpretable-L5-s5": 11.658419968702663
+  }
+}

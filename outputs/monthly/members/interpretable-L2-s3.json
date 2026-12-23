@@ -1,0 +1,102 @@
+{
+  "config": {
+    "lookback_multiple": 2,
+    "history_multiple": 10,
+    "architecture": "interpretable",
+    "loss": "smape",
+    "steps": 3000,
+    "batch_size": 1024,
+    "learning_rate": 0.001,
+    "eval_every": 500,
+    "seed": 3,
+    "width": 256,
+    "blocks": 12,
+    "tags": {}
+  },
+  "best_step": 6500,
+  "curve": [
+    {
+      "step": 500,
+      "train_loss": 11.800137519836426,
+      "validation_smape": 11.911272617683169
+    },
+    {
+      "step": 1000,
+      "train_loss": 11.551926612854004,
+      "validation_smape": 11.809291448780728
+    },
+    {
+      "step": 1500,
+      "train_loss": 12.218293190002441,
+      "validation_smape": 11.665947823639408
+    },
+    {
+      "step": 2000,
+      "train_loss": 12.068877220153809,
+      "validation_smape": 11.643549278234854
+    },
+    {
+      "step": 2500,
+      "train_loss": 12.46529769897461,
+      "validation_smape": 11.568137059229382
+    },
+    {
+      "step": 3000,
+      "train_loss": 12.375566482543945,
+      "validation_smape": 11.63789050174303
+    },
+    {
+      "step": 3500,
+      "train_loss": 11.670031547546387,
+      "validation_smape": 11.541131714301178
+    },
+    {
+      "step": 4000,
+      "train_loss": 11.916945457458496,
+      "validation_smape": 11.630338721955782
+    },
+    {
+      "step": 4500,
+      "train_loss": 11.407197952270508,
+      "validation_smape": 11.60515736915484
+    },
+    {
+      "step": 5000,
+      "train_loss": 11.055566787719727,
+      "validation_smape": 11.528511526406621
+    },
+    {
+      "step": 5500,
+      "train_loss": 12.006721496582031,
+      "validation_smape": 11.63476798520888
+    },
+    {
+      "step": 6000,
+      "train_loss": 11.63556957244873,
+      "validation_smape": 11.520872303367735
+    },
+    {
+      "step": 6500,
+      "train_loss": 11.686909675598145,
+      "validation_smape": 11.484585514071131
+    },
+    {
+      "step": 7000,
+      "train_loss": 11.557157516479492,
+      "validation_smape": 11.584801768103834
+    },
+    {
+      "step": 7500,
+      "train_loss": 11.651610374450684,
+      "validation_smape": 11.535479983265226
+    },
+    {
+      "step": 8000,
+      "train_loss": 12.45793628692627,
+      "validation_smape": 11.50349908586759
+    }
+  ],
+  "validation_smape": 11.484585514071131,
+  "train_seconds": 1925.2150437770001,
+  "parameters": 3104388
+}
