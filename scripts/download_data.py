@@ -1,6 +1,6 @@
 """Download the pinned M4 files and verify their SHA-256.
 
-    python scripts/download_data.py                 # Hourly, Daily and Weekly
+    python scripts/download_data.py                 # every frequency
     python scripts/download_data.py --frequency Weekly
 """
 

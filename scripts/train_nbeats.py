@@ -3,6 +3,7 @@
     python scripts/train_nbeats.py --frequency Hourly --steps 4000
 
 Each member is saved as soon as it finishes, so an interrupted run resumes where it stopped.
+With `--only` and `--threads 1`, several members can train at once, one per core.
 """
 
 import argparse
@@ -14,7 +15,7 @@ import time
 import numpy as np
 import torch
 
-from deepforecast.data import load, validation_split
+from deepforecast.data import FREQUENCIES, load, validation_split
 from deepforecast.metrics import smape
 from deepforecast.training import TrainConfig, predict, train
 
@@ -28,17 +29,23 @@ MEMBERS = [
 ]
 
 
+def member_name(spec: dict) -> str:
+    return f"{spec['architecture']}-L{spec['lookback_multiple']}-s{spec['seed']}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--frequency", required=True, choices=["Hourly", "Daily", "Weekly"])
+    parser.add_argument("--frequency", required=True, choices=list(FREQUENCIES))
     parser.add_argument("--steps", type=int, default=4000)
     parser.add_argument("--eval-every", type=int, default=250)
     parser.add_argument("--members", type=int, default=len(MEMBERS))
     parser.add_argument("--subset", type=int, default=None, help="Use the first N series (smoke tests)")
+    parser.add_argument("--only", choices=[member_name(m) for m in MEMBERS], help="Train this member alone")
+    parser.add_argument("--threads", type=int, default=torch.get_num_threads())
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
 
-    torch.set_num_threads(max(1, torch.get_num_threads()))
+    torch.set_num_threads(max(1, args.threads))
     dataset = load(args.frequency, ROOT / "data" / "raw")
     if args.subset:
         dataset.train, dataset.test, dataset.ids = dataset.train[: args.subset], dataset.test[: args.subset], dataset.ids[: args.subset]
@@ -47,7 +54,9 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     for spec in MEMBERS[: args.members]:
-        name = f"{spec['architecture']}-L{spec['lookback_multiple']}-s{spec['seed']}"
+        name = member_name(spec)
+        if args.only and name != args.only:
+            continue
         if (out / f"{name}.npz").exists():
             print(f"{name}: done already")
             continue

@@ -17,12 +17,15 @@ SHA256 = {
     "Test/Weekly-test.csv": "3b2bc4be8e636e802260dcd843ca3c5da40536a1fbe1ecb3229a97dae4f44688",
     "Train/Daily-train.csv": "78e94591c60c06309f1e544fd7b2ccba28f3616b01913dd336a1d1d98483a1ec",
     "Test/Daily-test.csv": "633b0815626ae266d36872c4d53e95eb93ee8d43e79587fceec519eba3e6b05e",
+    "Train/Monthly-train.csv": "63aaa56198b4a22279a2fec541f56921f3bed6d8e0f84e550206df9276f2e9b9",
+    "Test/Monthly-test.csv": "5e3538bf23b4a09f4078180c3e2b34859f0382e1c4f22564affc1797e8f3f48f",
 }
 # Official M4 settings: forecast horizon and the seasonal period used by MASE and Naive2.
 FREQUENCIES = {
     "Hourly": {"horizon": 48, "season": 24},
     "Daily": {"horizon": 14, "season": 1},
     "Weekly": {"horizon": 13, "season": 1},
+    "Monthly": {"horizon": 18, "season": 12},
 }
 
 
