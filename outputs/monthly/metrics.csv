@@ -1,0 +1,12 @@
+method,smape,mase,owa
+N-BEATS ensemble (median),12.8529,0.9111,0.8738
+N-BEATS interpretable only,12.8984,0.9123,0.8760
+N-BEATS generic only,12.9303,0.9242,0.8827
+Theta,13.0216,0.9705,0.9076
+Damped,13.6740,0.9866,0.9378
+SES,13.6114,1.0195,0.9511
+Comb,14.3351,1.0092,0.9714
+Naive2,14.4268,1.0634,1.0000
+Naive,15.2565,1.2051,1.0954
+Seasonal naive,15.9883,1.2597,1.1464
+Holt,18.0967,1.1771,1.1807
