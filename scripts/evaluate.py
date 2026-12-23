@@ -2,10 +2,12 @@
 
     python scripts/evaluate.py --frequency Hourly
 
-Writes outputs/<frequency>/metrics.csv, summary.json and a forecast figure.
+Writes outputs/<frequency>/metrics.csv, summary.json and a forecast figure. For Monthly it also writes the
+ensemble's forecasts, because the files of the single methods are too large to commit.
 """
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import json
 from pathlib import Path
 
@@ -17,7 +19,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from deepforecast.baselines import BENCHMARKS  # noqa: E402
-from deepforecast.data import load, validation_split  # noqa: E402
+from deepforecast.data import FREQUENCIES, load, validation_split  # noqa: E402
 from deepforecast.metrics import mase, owa, smape  # noqa: E402
 
 
@@ -28,8 +30,12 @@ def benchmark_forecasts(dataset, out: Path) -> dict[str, np.ndarray]:
     cache = out / "benchmarks.npz"
     forecasts = dict(np.load(cache)) if cache.exists() else {}
     missing = [name for name in BENCHMARKS if name not in forecasts]
-    for name in missing:
-        forecasts[name] = np.stack([BENCHMARKS[name](series, dataset.horizon, dataset.season) for series in dataset.train])
+    n = len(dataset.train)
+    with ProcessPoolExecutor() as pool:
+        for name in missing:
+            forecasts[name] = np.stack(list(pool.map(
+                BENCHMARKS[name], dataset.train, [dataset.horizon] * n, [dataset.season] * n, chunksize=32
+            )))
     if missing:
         np.savez_compressed(cache, **forecasts)
     return forecasts
@@ -50,7 +56,7 @@ def bootstrap_owa_gain(per_series: dict, model: str, rival: str, naive2: tuple[f
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--frequency", required=True, choices=["Hourly", "Daily", "Weekly"])
+    parser.add_argument("--frequency", required=True, choices=list(FREQUENCIES))
     args = parser.parse_args()
     dataset = load(args.frequency, ROOT / "data" / "raw")
     out = ROOT / "outputs" / args.frequency.lower()
@@ -67,6 +73,9 @@ def main() -> None:
         chosen = [v for k, v in member_test.items() if k.startswith(architecture)]
         if chosen:
             forecasts[f"N-BEATS {architecture} only"] = np.median(np.stack(chosen), axis=0)
+
+    if args.frequency == "Monthly":  # the per-method files are about 90 MB and stay out of git
+        np.savez_compressed(out / "ensemble.npz", test=forecasts["N-BEATS ensemble (median)"].astype(np.float32))
 
     per_series = {
         name: (smape(dataset.test, forecast), mase(dataset.test, forecast, dataset.train, dataset.season))

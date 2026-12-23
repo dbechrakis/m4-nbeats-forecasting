@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from deepforecast.baselines import BENCHMARKS
-from deepforecast.data import load, validation_split
+from deepforecast.data import FREQUENCIES, load, validation_split
 from deepforecast.intervals import around, conformal_width, coverage, msis, naive_interval, scales
 
 
@@ -31,7 +31,7 @@ def benchmark_forecasts(name: str, histories: list[np.ndarray], horizon: int, se
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--frequency", required=True, choices=["Hourly", "Daily", "Weekly"])
+    parser.add_argument("--frequency", required=True, choices=list(FREQUENCIES))
     args = parser.parse_args()
     dataset = load(args.frequency, ROOT / "data" / "raw")
     out = ROOT / "outputs" / args.frequency.lower()

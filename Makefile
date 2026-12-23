@@ -23,6 +23,7 @@ train:
 	$(PYTHON) scripts/train_nbeats.py --frequency Hourly --steps 4000
 	$(PYTHON) scripts/train_nbeats.py --frequency Weekly --steps 2000
 	$(PYTHON) scripts/train_nbeats.py --frequency Daily --steps 3000
+	$(PYTHON) scripts/train_nbeats.py --frequency Monthly --steps 8000 --eval-every 500
 
 evaluate:
-	for f in Hourly Weekly Daily; do $(PYTHON) scripts/evaluate.py --frequency $$f && $(PYTHON) scripts/intervals.py --frequency $$f || exit 1; done
+	for f in Hourly Weekly Daily Monthly; do $(PYTHON) scripts/evaluate.py --frequency $$f && $(PYTHON) scripts/intervals.py --frequency $$f || exit 1; done
