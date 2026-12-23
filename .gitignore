@@ -1,4 +1,7 @@
 data/raw/
+# 48,000 series: about 90 MB of forecasts. outputs/monthly/ensemble.npz is committed instead.
+outputs/monthly/benchmarks.npz
+outputs/monthly/members/*.npz
 __pycache__/
 *.egg-info/
 .venv/
